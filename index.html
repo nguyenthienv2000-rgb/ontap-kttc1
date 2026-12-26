@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn thi Kỹ thuật Thi công 1 (HUCE) — Luyện trắc nghiệm 20 câu/đề</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="btnHomeLogo" title="Về trang chủ">
+        <div class="brand-logo">HUCE</div>
+        <div>
+          <div class="brand-title">ÔN THI KỸ THUẬT THI CÔNG 1</div>
+          <div class="brand-sub">Luyện đề trắc nghiệm chuẩn hóa • Kiểu thi GPLX 20 câu/đề</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" id="btnGoHome">🏠 Trang chủ</button>
+        <button class="btn btn-outline btn-sm" id="btnExportJson" title="Tải xuống bank_clean.json kèm các chỉnh sửa đáp án của bạn">⬇ Xuất bank_clean.json</button>
+        <button class="btn btn-ghost btn-sm text-danger" id="btnResetProgress" title="Xóa lịch sử làm bài và thống kê">↺ Đặt lại</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main class="container" id="appRoot">
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="viewHome" class="view active">
+      <!-- Progress Summary Banner -->
+      <div class="hero-card">
+        <div class="hero-left">
+          <h1>Ngân hàng câu hỏi chuẩn hóa KTTC 1</h1>
+          <p id="heroStatsLine">Đang tải dữ liệu...</p>
+          <div class="hero-pills" id="heroPills"></div>
+        </div>
+        <div class="hero-settings">
+          <div class="setting-row">
+            <span class="setting-label">Chế độ mặc định:</span>
+            <div class="segmented" id="defaultModeToggle">
+              <button type="button" class="seg-btn active" data-mode="practice">📖 Luyện nhớ</button>
+              <button type="button" class="seg-btn" data-mode="exam">⏱ Thi thử (20p)</button>
+            </div>
+          </div>
+          <label class="switch-row" title="Tự động bỏ qua các câu có đáp án kiểu 'Tất cả đều đúng', 'Cả A và B' hoặc ghi 'Không hoán vị'">
+            <input type="checkbox" id="chkShuffleOptions" />
+            <span class="switch-slider"></span>
+            <span class="switch-text">Xáo trộn thứ tự đáp án A/B/C/D</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 5 Main Menu Cards -->
+      <div class="menu-grid">
+        <div class="menu-card card-blue" data-nav="sets">
+          <div class="menu-icon">📋</div>
+          <div class="menu-body">
+            <h3>1. Thi theo bộ đề (20 câu/đề)</h3>
+            <p id="menuDescSets">Chia đều thành các bộ đề 20 câu cố định. Đạt từ 16/20 câu trở lên.</p>
+            <div class="menu-meta" id="menuMetaSets"></div>
+          </div>
+          <div class="menu-arrow">→</div>
+        </div>
+
+        <div class="menu-card card-indigo" id="btnStartRandom">
+          <div class="menu-icon">🎲</div>
+          <div class="menu-body">
+            <h3>2. Đề ngẫu nhiên (20 câu)</h3>
+            <p>Tự động bốc 20 câu thông minh, ưu tiên câu chưa từng làm và câu hay làm sai.</p>
+            <div class="menu-meta" id="menuMetaRandom"></div>
+          </div>
+          <div class="menu-arrow">→</div>
+        </div>
+
+        <div class="menu-card card-rose" data-nav="wrong">
+          <div class="menu-icon">🎯</div>
+          <div class="menu-body">
+            <h3>3. Ôn câu hay sai</h3>
+            <p>Tự động gom mọi câu làm sai. Chỉ gỡ khỏi danh sách khi làm đúng lại 2 lần liên tiếp.</p>
+            <div class="menu-meta" id="menuMetaWrong"></div>
+          </div>
+          <div class="menu-arrow">→</div>
+        </div>
+
+        <div class="menu-card card-emerald" data-nav="browse">
+          <div class="menu-icon">🔍</div>
+          <div class="menu-body">
+            <h3>4. Ôn toàn bộ &amp; Tra cứu</h3>
+            <p>Tìm nhanh theo từ khóa, lọc theo nguồn đề, câu đã sửa đáp án hoặc chốt theo TCVN.</p>
+            <div class="menu-meta" id="menuMetaBrowse"></div>
+          </div>
+          <div class="menu-arrow">→</div>
+        </div>
+
+        <div class="menu-card card-amber" data-nav="excluded">
+          <div class="menu-icon">⚠️</div>
+          <div class="menu-body">
+            <h3>5. Câu lỗi đề (Tham khảo)</h3>
+            <p>Tách riêng câu thiếu hình, sai đơn vị, đa đáp án để đọc tránh bẫy (không bốc vào đề thi).</p>
+            <div class="menu-meta" id="menuMetaExcluded"></div>
+          </div>
+          <div class="menu-arrow">→</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: EXAM SETS ==================== -->
+    <section id="viewSets" class="view">
+      <div class="view-header">
+        <div>
+          <h2>1. Thi theo bộ đề (20 câu / đề)</h2>
+          <p class="muted">Đạt yêu cầu khi đúng từ <strong>16/20 câu</strong> trở lên. Chọn chế độ Luyện nhớ hoặc Thi thử 20 phút ngay trên từng đề.</p>
+        </div>
+        <button class="btn btn-outline" data-nav="home">← Quay lại</button>
+      </div>
+      <div class="sets-grid" id="setsGrid"></div>
+    </section>
+
+    <!-- ==================== VIEW: WRONG BANK ==================== -->
+    <section id="viewWrong" class="view">
+      <div class="view-header">
+        <div>
+          <h2>3. Ôn câu hay sai</h2>
+          <p class="muted">Mỗi câu làm sai được tự động lưu tại đây và chỉ bị gỡ khi bạn trả lời <strong>đúng 2 lần liên tiếp</strong>.</p>
+        </div>
+        <div class="header-btns">
+          <button class="btn btn-primary" id="btnPracticeWrong">▶ Luyện tập ngay</button>
+          <button class="btn btn-outline" data-nav="home">← Quay lại</button>
+        </div>
+      </div>
+      <div id="wrongListContainer"></div>
+    </section>
+
+    <!-- ==================== VIEW: BROWSE & SEARCH ==================== -->
+    <section id="viewBrowse" class="view">
+      <div class="view-header">
+        <div>
+          <h2>4. Ôn toàn bộ &amp; Tra cứu</h2>
+          <p class="muted">Tìm kiếm và lọc trong toàn bộ ngân hàng câu hỏi sạch. Bấm <strong>✎ Sửa nhanh</strong> để cập nhật đáp án nếu cần.</p>
+        </div>
+        <div class="header-btns">
+          <button class="btn btn-primary" id="btnPracticeFiltered">▶ Luyện theo bộ lọc</button>
+          <button class="btn btn-outline" data-nav="home">← Quay lại</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="browseSearch" class="input-search" placeholder="Tìm theo từ khóa câu hỏi, đáp án, mã câu, căn cứ..." />
+        <select id="browseSourceFilter" class="input-select">
+          <option value="ALL">Tất cả nguồn đề</option>
+        </select>
+        <select id="browseTagFilter" class="input-select">
+          <option value="ALL">Tất cả trạng thái</option>
+          <option value="DA_SUA_DAP_AN">Đã sửa đáp án</option>
+          <option value="CHOT_THEO_TCVN">Chốt theo TCVN</option>
+          <option value="XAC_NHAN_SLIDE">Xác nhận theo slide</option>
+          <option value="HAS_DIAGRAM">Có hình vẽ / biểu đồ</option>
+          <option value="USER_EDITED">Đã sửa tay</option>
+        </select>
+        <label class="inline-check">
+          <input type="checkbox" id="chkShowAnswersBrowse" checked />
+          <span>Hiện sẵn đáp án &amp; giải thích</span>
+        </label>
+      </div>
+      <div class="result-count" id="browseCount"></div>
+      <div id="browseList" class="card-stack"></div>
+    </section>
+
+    <!-- ==================== VIEW: EXCLUDED / DEFECTIVE ==================== -->
+    <section id="viewExcluded" class="view">
+      <div class="view-header">
+        <div>
+          <h2>5. Câu lỗi đề / Đa đáp án (Tham khảo)</h2>
+          <p class="muted">Các câu dưới đây bị thiếu hình vẽ, sai đơn vị, lỗi in hoặc có nhiều phương án cùng đúng nên đã được tách khỏi đề thi 20 câu.</p>
+        </div>
+        <button class="btn btn-outline" data-nav="home">← Quay lại</button>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="excludedSearch" class="input-search" placeholder="Tìm nhanh trong danh sách câu lỗi đề..." />
+        <select id="excludedSourceFilter" class="input-select">
+          <option value="ALL">Tất cả nguồn đề</option>
+        </select>
+      </div>
+      <div class="result-count" id="excludedCount"></div>
+      <div id="excludedList" class="card-stack"></div>
+    </section>
+
+    <!-- ==================== VIEW: QUIZ RUNNER (2-COLUMN GPLX) ==================== -->
+    <section id="viewQuiz" class="view">
+      <!-- Top Exam Info Bar -->
+      <div class="quiz-topbar">
+        <div class="quiz-title-wrap">
+          <button class="btn btn-ghost btn-sm" id="btnQuitQuiz">← Thoát</button>
+          <h2 id="quizTitle">Đề 1</h2>
+          <span class="pill" id="quizModeBadge">Luyện nhớ</span>
+          <span class="pill pill-muted" id="quizShuffleBadge">Giữ thứ tự A–D</span>
+        </div>
+        <div class="quiz-controls">
+          <div class="timer-box hidden" id="quizTimerBox">⏱ <span id="quizTimerText">20:00</span></div>
+          <div class="score-live" id="quizLiveStats">Đã làm: 0/20</div>
+        </div>
+      </div>
+
+      <!-- Result Banner (shown after submitting exam or finishing practice) -->
+      <div class="result-banner hidden" id="quizResultBanner"></div>
+
+      <!-- 2-Column Layout -->
+      <div class="quiz-layout">
+        <!-- Left Column: Active Question -->
+        <div class="quiz-main">
+          <div class="q-panel" id="activeQuestionPanel">
+            <div class="q-panel-top">
+              <div class="q-badges" id="qBadges"></div>
+              <div class="q-top-right">
+                <span class="q-img-tag" id="qImgTag"></span>
+                <button class="btn btn-outline btn-xs" id="btnQuickEdit" title="Sửa nhanh đáp án / giải thích">✎ Sửa nhanh đáp án</button>
+              </div>
+            </div>
+
+            <div class="q-text" id="qText"></div>
+
+            <div class="q-diagram-box hidden" id="qDiagramBox">
+              <img id="qDiagramImg" alt="Hình minh họa câu hỏi" title="Bấm để phóng to" />
+              <div class="q-diagram-hint">Bấm vào ảnh để phóng to rõ nét</div>
+            </div>
+
+            <div class="options-list" id="qOptions"></div>
+
+            <!-- Explanation & Citations -->
+            <div class="explanation-box hidden" id="qExplanationBox">
+              <div class="exp-head">📘 Giải thích &amp; Căn cứ</div>
+              <div class="exp-body" id="qExplanationBody"></div>
+              <div class="exp-cites" id="qExplanationCites"></div>
+            </div>
+
+            <!-- Prev / Next Navigation -->
+            <div class="q-nav-bar">
+              <button class="btn btn-outline" id="btnPrevQ">← Câu trước</button>
+              <div class="shortcut-hint">Phím tắt: <kbd>1</kbd>–<kbd>4</kbd> hoặc <kbd>A</kbd>–<kbd>D</kbd> chọn • <kbd>←</kbd> <kbd>→</kbd> chuyển câu</div>
+              <button class="btn btn-primary" id="btnNextQ">Câu sau →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: GPLX 20-Cell Quick Grid -->
+        <aside class="quiz-sidebar">
+          <div class="sidebar-card">
+            <div class="sidebar-head">
+              <strong>Danh sách câu hỏi</strong>
+              <span id="sidebarProgress" class="muted-sm">0 / 20</span>
+            </div>
+
+            <div class="q-grid" id="qNumberGrid"></div>
+
+            <div class="grid-legend">
+              <span><i class="dot dot-empty"></i> Chưa làm</span>
+              <span><i class="dot dot-chosen"></i> Đã chọn</span>
+              <span><i class="dot dot-ok"></i> Đúng</span>
+              <span><i class="dot dot-err"></i> Sai</span>
+            </div>
+
+            <div class="sidebar-actions">
+              <button class="btn btn-success btn-block" id="btnSubmitQuiz">✓ Nộp bài &amp; Chấm điểm</button>
+              <button class="btn btn-outline btn-block hidden" id="btnFilterWrongOnly">Chỉ xem câu sai</button>
+              <button class="btn btn-outline btn-block hidden" id="btnRetryQuiz">↻ Làm lại đề này</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Quick Edit Answer -->
+  <div class="modal-backdrop hidden" id="editModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>✎ Sửa nhanh đáp án</h3>
+        <button class="btn-icon" id="btnCloseEditModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="edit-q-preview" id="editQPreview"></div>
+
+        <div class="form-group">
+          <label>Chọn đáp án đúng mới:</label>
+          <div class="edit-ans-group" id="editAnsRadios"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="editExpInput">Giải thích / Ghi chú (tùy chọn):</label>
+          <textarea id="editExpInput" rows="4" class="input-textarea"></textarea>
+        </div>
+
+        <label class="inline-check">
+          <input type="checkbox" id="editExcludeChk" />
+          <span>Đưa vào mục "Câu lỗi đề (Tham khảo)" (không bốc vào đề thi 20 câu)</span>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost text-danger" id="btnRevertEdit">Khôi phục gốc</button>
+        <div class="modal-foot-right">
+          <button class="btn btn-outline" id="btnCancelEdit">Hủy</button>
+          <button class="btn btn-primary" id="btnSaveEdit">💾 Lưu thay đổi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Image Zoom Lightbox -->
+  <div class="modal-backdrop hidden" id="imgModal">
+    <div class="img-lightbox">
+      <button class="btn-icon lightbox-close" id="btnCloseImgModal">✕</button>
+      <img id="imgModalTarget" alt="Phóng to hình minh họa" />
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Preloaded offline bank data (avoids file:// CORS issues) -->
+  <script src="bank_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
